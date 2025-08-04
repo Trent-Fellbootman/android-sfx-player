@@ -28,6 +28,10 @@ class SfxManager extends ChangeNotifier {
 
   void selectSfx(SfxItem? sfx) {
     _selectedSfx = sfx;
+    // Preload audio for instant playback
+    if (sfx != null) {
+      _audioService.preloadAudio(sfx.audioPath);
+    }
     notifyListeners();
   }
 
