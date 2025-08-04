@@ -1,0 +1,279 @@
+import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
+import '../models/sfx_item.dart';
+import '../services/sfx_manager.dart';
+
+class CreateSfxScreen extends StatefulWidget {
+  const CreateSfxScreen({super.key});
+
+  @override
+  State<CreateSfxScreen> createState() => _CreateSfxScreenState();
+}
+
+class _CreateSfxScreenState extends State<CreateSfxScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _lightDurationController = TextEditingController(text: '1000');
+
+  String? _audioPath;
+  String? _imagePath;
+  bool _hasLightFx = false;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _lightDurationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickAudioFile() async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.audio,
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.single.path != null) {
+        setState(() {
+          _audioPath = result.files.single.path!;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error picking audio file: $e')));
+      }
+    }
+  }
+
+  Future<void> _pickImage() async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+
+      if (image != null) {
+        setState(() {
+          _imagePath = image.path;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error picking image: $e')));
+      }
+    }
+  }
+
+  Future<void> _createSfx() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_audioPath == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select an audio file')),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final durationMs =
+          double.tryParse(_lightDurationController.text) ?? 1000.0;
+      final sfx = SfxItem.createWithMs(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        name: _nameController.text.trim(),
+        audioPath: _audioPath!,
+        imagePath: _imagePath,
+        hasLightFx: _hasLightFx,
+        lightDurationMs: durationMs,
+      );
+
+      await SfxManager().addSfxItem(sfx);
+
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('SFX created successfully!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error creating SFX: $e')));
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Create SFX'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      ),
+      body: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Name field
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'SFX Name *',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter a name';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Audio file selection
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.audiotrack),
+                  title: Text(
+                    _audioPath == null
+                        ? 'Select Audio File *'
+                        : 'Audio Selected',
+                  ),
+                  subtitle: _audioPath != null
+                      ? Text(
+                          _audioPath!.split('/').last,
+                          style: const TextStyle(fontSize: 12),
+                        )
+                      : const Text('Tap to choose audio file'),
+                  trailing: const Icon(Icons.arrow_forward_ios),
+                  onTap: _pickAudioFile,
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Image selection
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.image),
+                  title: Text(
+                    _imagePath == null
+                        ? 'Select Cover Image (Optional)'
+                        : 'Image Selected',
+                  ),
+                  subtitle: _imagePath != null
+                      ? Text(
+                          _imagePath!.split('/').last,
+                          style: const TextStyle(fontSize: 12),
+                        )
+                      : const Text('Tap to choose cover image'),
+                  trailing: _imagePath != null
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.remove_circle_outline),
+                              onPressed: () =>
+                                  setState(() => _imagePath = null),
+                            ),
+                            const Icon(Icons.arrow_forward_ios),
+                          ],
+                        )
+                      : const Icon(Icons.arrow_forward_ios),
+                  onTap: _pickImage,
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Light FX settings
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Light Effects',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SwitchListTile(
+                        title: const Text('Enable flashlight'),
+                        subtitle: const Text(
+                          'Flash device light when playing SFX',
+                        ),
+                        value: _hasLightFx,
+                        onChanged: (value) =>
+                            setState(() => _hasLightFx = value),
+                      ),
+                      if (_hasLightFx) ...[
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _lightDurationController,
+                          decoration: const InputDecoration(
+                            labelText: 'Flash Duration (ms)',
+                            border: OutlineInputBorder(),
+                            suffixText: 'milliseconds',
+                            helperText:
+                                'Supports decimal values (e.g., 1.5, 0.1, 0.001)',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Please enter duration';
+                            }
+                            final duration = double.tryParse(value);
+                            if (duration == null || duration < 0.001) {
+                              return 'Duration must be at least 0.001 ms (1 microsecond)';
+                            }
+                            return null;
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Create button
+              ElevatedButton(
+                onPressed: _isLoading ? null : _createSfx,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                child: _isLoading
+                    ? const CircularProgressIndicator()
+                    : const Text('Create SFX', style: TextStyle(fontSize: 16)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
