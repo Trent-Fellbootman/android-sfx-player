@@ -138,7 +138,7 @@ class SfxCard extends StatelessWidget {
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   child:
                       sfx.imagePath != null && File(sfx.imagePath!).existsSync()
-                      ? Image.file(File(sfx.imagePath!), fit: BoxFit.cover)
+                      ? Image.file(File(sfx.imagePath!), fit: BoxFit.contain)
                       : Icon(
                           Icons.music_note,
                           size: 40,
