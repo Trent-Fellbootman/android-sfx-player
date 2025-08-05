@@ -78,13 +78,26 @@ class SfxManager extends ChangeNotifier {
       _isPlaying = true;
       notifyListeners();
 
-      // Start flashlight if enabled (before audio to ensure it starts immediately)
-      if (_selectedSfx!.hasLightFx) {
-        await _flashlightService.flash(_selectedSfx!.lightDurationMicroseconds);
-      }
-
-      // Start audio playback
+      // Start audio playback immediately
       await _audioService.playAudio(_selectedSfx!.audioPath, _selectedSfx!.id);
+
+      // Start flashlight with delay if enabled
+      if (_selectedSfx!.hasLightFx) {
+        if (_selectedSfx!.lightDelayMicroseconds > 0) {
+          // Wait for the specified delay, then start flashlight
+          Future.delayed(
+            Duration(microseconds: _selectedSfx!.lightDelayMicroseconds),
+            () {
+              _flashlightService.flash(_selectedSfx!.lightDurationMicroseconds);
+            },
+          );
+        } else {
+          // No delay, start flashlight immediately
+          await _flashlightService.flash(
+            _selectedSfx!.lightDurationMicroseconds,
+          );
+        }
+      }
 
       // Note: Flashlight will automatically turn off after its duration
       // Don't force stop it here as it should respect the user-set duration

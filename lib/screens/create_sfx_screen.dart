@@ -15,6 +15,7 @@ class _CreateSfxScreenState extends State<CreateSfxScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _lightDurationController = TextEditingController(text: '1000');
+  final _lightDelayController = TextEditingController(text: '0');
 
   String? _audioPath;
   String? _imagePath;
@@ -25,6 +26,7 @@ class _CreateSfxScreenState extends State<CreateSfxScreen> {
   void dispose() {
     _nameController.dispose();
     _lightDurationController.dispose();
+    _lightDelayController.dispose();
     super.dispose();
   }
 
@@ -89,6 +91,7 @@ class _CreateSfxScreenState extends State<CreateSfxScreen> {
     try {
       final durationMs =
           double.tryParse(_lightDurationController.text) ?? 1000.0;
+      final delayMs = double.tryParse(_lightDelayController.text) ?? 0.0;
       final sfx = SfxItem.createWithMs(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
@@ -96,6 +99,7 @@ class _CreateSfxScreenState extends State<CreateSfxScreen> {
         imagePath: _imagePath,
         hasLightFx: _hasLightFx,
         lightDurationMs: durationMs,
+        lightDelayMs: delayMs,
       );
 
       await SfxManager().addSfxItem(sfx);
@@ -249,6 +253,30 @@ class _CreateSfxScreenState extends State<CreateSfxScreen> {
                             final duration = double.tryParse(value);
                             if (duration == null || duration < 0.001) {
                               return 'Duration must be at least 0.001 ms (1 microsecond)';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _lightDelayController,
+                          decoration: const InputDecoration(
+                            labelText: 'Flash Delay (ms)',
+                            border: OutlineInputBorder(),
+                            suffixText: 'milliseconds',
+                            helperText:
+                                'Time to wait before starting flashlight (0 = no delay)',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Please enter delay';
+                            }
+                            final delay = double.tryParse(value);
+                            if (delay == null || delay < 0) {
+                              return 'Delay must be 0 or greater';
                             }
                             return null;
                           },

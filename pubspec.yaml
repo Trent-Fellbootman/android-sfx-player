@@ -36,9 +36,6 @@ dependencies:
   cupertino_icons: ^1.0.8
   torch_light: ^1.1.0
   
-  # Audio playback
-  audioplayers: ^6.0.0
-  
   # File and image picking
   file_picker: ^8.0.0+1
   image_picker: ^1.0.7
@@ -51,6 +48,7 @@ dependencies:
   
   # JSON serialization
   json_annotation: ^4.8.1
+  flutter_soloud: ^3.2.3
 
 dev_dependencies:
   flutter_test:

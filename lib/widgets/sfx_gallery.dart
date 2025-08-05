@@ -211,6 +211,26 @@ class SfxCard extends StatelessWidget {
                             ),
                           ],
                         ),
+                      if (sfx.hasLightFx && sfx.lightDelayMs > 0)
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.timelapse,
+                              size: 14,
+                              color: Colors.orange,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${sfx.lightDelayMs}ms',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                     ],
                   ),
                 ),

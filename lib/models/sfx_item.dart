@@ -5,6 +5,8 @@ class SfxItem {
   final String? imagePath;
   final bool hasLightFx;
   final int lightDurationMicroseconds; // Duration in microseconds
+  final int
+  lightDelayMicroseconds; // Delay before flashlight starts in microseconds
 
   const SfxItem({
     required this.id,
@@ -13,6 +15,7 @@ class SfxItem {
     this.imagePath,
     this.hasLightFx = false,
     this.lightDurationMicroseconds = 1000000, // 1000ms = 1,000,000 microseconds
+    this.lightDelayMicroseconds = 0, // Default: no delay
   });
 
   Map<String, dynamic> toJson() {
@@ -23,6 +26,7 @@ class SfxItem {
       'imagePath': imagePath,
       'hasLightFx': hasLightFx,
       'lightDurationMicroseconds': lightDurationMicroseconds,
+      'lightDelayMicroseconds': lightDelayMicroseconds,
     };
   }
 
@@ -35,6 +39,7 @@ class SfxItem {
       hasLightFx: json['hasLightFx'] as bool? ?? false,
       lightDurationMicroseconds:
           json['lightDurationMicroseconds'] as int? ?? 1000000,
+      lightDelayMicroseconds: json['lightDelayMicroseconds'] as int? ?? 0,
     );
   }
 
@@ -45,6 +50,7 @@ class SfxItem {
     String? imagePath,
     bool? hasLightFx,
     int? lightDurationMicroseconds,
+    int? lightDelayMicroseconds,
   }) {
     return SfxItem(
       id: id ?? this.id,
@@ -54,11 +60,14 @@ class SfxItem {
       hasLightFx: hasLightFx ?? this.hasLightFx,
       lightDurationMicroseconds:
           lightDurationMicroseconds ?? this.lightDurationMicroseconds,
+      lightDelayMicroseconds:
+          lightDelayMicroseconds ?? this.lightDelayMicroseconds,
     );
   }
 
   // Helper methods for UI display (convert microseconds to milliseconds)
   double get lightDurationMs => lightDurationMicroseconds / 1000.0;
+  double get lightDelayMs => lightDelayMicroseconds / 1000.0;
 
   // Helper constructor from milliseconds
   static SfxItem createWithMs({
@@ -68,6 +77,7 @@ class SfxItem {
     String? imagePath,
     bool hasLightFx = false,
     double lightDurationMs = 1000.0,
+    double lightDelayMs = 0.0,
   }) {
     return SfxItem(
       id: id,
@@ -76,6 +86,7 @@ class SfxItem {
       imagePath: imagePath,
       hasLightFx: hasLightFx,
       lightDurationMicroseconds: (lightDurationMs * 1000).round(),
+      lightDelayMicroseconds: (lightDelayMs * 1000).round(),
     );
   }
 
