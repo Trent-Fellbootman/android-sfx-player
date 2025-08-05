@@ -173,6 +173,23 @@ class _SfxPlayerScreenState extends State<SfxPlayerScreen> {
                             ),
                           ],
                         ),
+                        if (_sfxManager.selectedSfx!.lightDelayMs > 0) ...[
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.timelapse,
+                                size: 16,
+                                color: Colors.orange,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Light FX: ${_sfxManager.selectedSfx!.lightDelayMs}ms',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ],
                   ),
