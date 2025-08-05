@@ -1,16 +1,14 @@
-# sfx_player
+# SFX Player
 
-A new Flutter project.
+A simple, ad-free app for playing sound FX (SFX), optionally with light FX.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Play SFX when pressing a button
+- Flashlight FX allowing flashlight to flash when SFX is played. Flashlight duration and delay can be configured.
+- SFX items persistence; supports adding, editing and removing SFX items
+- Theme switch; persistent theme selection
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Main Screen | Create SFX Screen |
+:-------------------------:|:-------------------------:|
+![main-screen](media/main-screen.jpg) | ![create-sfx-screen](media/create-sfx-screen.jpg)
